@@ -38,9 +38,3 @@ Job|ends with T
 The rule's first word shows on the front of the card and the rest shows in bold on the back. Each level can hold any number of cards, but don't use the same line twice in one level.
 
 If you change how many cards a level has, players' saved progress starts again.
-
-## Security
-
-- The questions are part of the page and players have no way to submit anything, so they can't change the cards for each other.
-- Someone can edit the page in their own browser, but only they see it, and it goes away when they reload.
-- Changing the game for everyone needs write access to this repository. Keep two-factor authentication on for the GitHub account, and only add collaborators you trust.
