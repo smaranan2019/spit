@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Spit</title>
+<meta name="claude:search" content="Spit is a word party game with 300 question cards in three levels, Easy, Medium and Hard, with 100 cards each. A start screen shows the logo, a short introduction and how to play. The front of each card shows the start of a question, a tap flips it to show the rest, and players race to shout an answer. Progress is remembered on each device, so a game can be continued. White screen in an orange frame with one large orange card. Similar to Scattergories or a categories game."Fruit that ends…", and a tap flips the card to show all of it. Players shout an answer. Styled like a white smart home screen in an orange frame, with one large orange card. Similar to Scattergories or a categories game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--or:#ff7a1f;--ink:#141414;--mute:#666;--soft:#f1f1f0;--line:#dededc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--or);color:var(--ink);font:16px/1.4 "Instrument Sans",system-ui,sans-serif;padding:clamp(9px,2vw,26px);overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{height:100%;background:#fff;border-radius:clamp(26px,4vw,40px);box-shadow:0 0 0 2px #0000001f;padding:clamp(14px,2.500vw,28px);display:flex;flex-direction:column;gap:14px;overflow:hidden}
+@media(max-width:480px){#lv button{font-size:14px;padding:0 2px}}
+.row{display:flex;gap:8px;align-items:center;flex:none}
+#lv{flex:1;display:flex;background:var(--soft);border-radius:18px;padding:5px}
+#lv button{flex:1 1 auto;padding:0 4px;white-space:nowrap;min-height:46px;border-radius:13px;font-weight:500;color:var(--mute)}
+#lv button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 5px #0002}
+#mix{min-height:56px;min-width:56px;padding:0 16px;border-radius:18px;background:var(--soft);font-weight:500;display:grid;place-items:center}
+#mix.ask{background:var(--ink);color:#fff}
+#n{margin:0;color:var(--mute);flex:1}
+#card{flex:1;min-height:0;width:100%;padding:0;perspective:1600px;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:28px;text-align:left}
+#card.in{animation:in .3s cubic-bezier(.2,.8,.3,1)}#card.bk{animation:bk .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes in{from{transform:translateX(60px);opacity:.1}}@keyframes bk{from{transform:translateX(-60px);opacity:.1}}
+#turn{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+#turn.on{transform:rotateY(180deg)}#turn.cut{transition:none}
+#card *{touch-action:none}
+.face{position:absolute;inset:0;background:var(--or);border-radius:28px;padding:clamp(22px,4vw,44px);backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:size}
+.face+.face{transform:rotateY(180deg)}
+.face span{display:block;font-size:clamp(28px,min(13cqw,13cqh),92px);line-height:1.08;letter-spacing:-.03em;overflow-wrap:break-word}
+.face b{display:block;font-weight:700}
+.ctl{height:56px;min-width:56px;border-radius:28px;border:1px solid var(--line);display:grid;place-items:center}
+.ctl:disabled{color:#b5b5b5;cursor:default}
+#go{background:var(--ink);color:#fff;padding:0 28px;font-weight:600;border:0}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+#n{white-space:nowrap;text-align:center}
+@media(max-width:480px){#go{padding:0 18px}#n{font-size:15px}}
+</style></head><body>
+<div class="app">
+<style>
+#home{flex:1;min-height:0;overflow-y:auto;background:var(--or);border-radius:28px;padding:clamp(18px,5vw,36px);display:flex;flex-direction:column;align-items:center}
+.logo{flex:1 0 auto;display:grid;place-items:center}
+h1{margin:0;font-size:clamp(104px,33vw,168px);line-height:1;font-weight:700;letter-spacing:-.065em;position:relative;padding:.08em .1em .16em 0}
+h1 .i{position:relative;margin-right:.035em}
+h1 svg{position:absolute;left:.02em;bottom:.86em;width:1.12em;height:.42em;overflow:visible;fill:#fff}
+h1 path{animation:fly .55s cubic-bezier(.2,.9,.3,1.2) backwards}h1 path:nth-child(2){animation-delay:.1s}h1 path:nth-child(3){animation-delay:.2s}
+@keyframes fly{from{transform:translate(-30px,26px) scale(.1);opacity:0}}
+.txt{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;flex:none}
+.txt p{margin:0;font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
+ol{margin:0 0 10px;padding:0 0 0 1.2em;display:grid;gap:6px;font-size:17px;line-height:1.3}
+#play{min-height:60px;border-radius:30px;background:var(--ink);color:#fff;font-weight:600;font-size:17px;padding:8px 20px;line-height:1.25}
+#play small{display:block;font-size:14px;font-weight:400;color:#d5d5d5}
+#fresh{min-height:46px;border-radius:23px;font-weight:600}#fresh.ask{background:#fff}
+@media(min-width:700px) and (min-height:600px){h1{font-size:clamp(150px,24vw,230px)}.txt p{font-size:24px}ol{font-size:19px}}
+</style>
+<div id="home">
+<div class="logo"><h1 aria-label="Spit"><span aria-hidden="true">sp<span class="i">ı<svg viewBox="0 0 112 42"><path d="M2 36C1 26 8 20 24 17C24 33 18 42 10 42C5 42 2 40 2 36Z"/><path d="M41 21C41 14 48 10 60 9C59 20 54 27 48 27C44 27 41 25 41 21Z"/><path d="M78 13C79 8 84 6 92 6C91 13 88 18 83 18C80 18 78 16 78 13Z"/></svg></span>t</span></h1></div>
+<div class="txt"><p>The party game where you spit out an answer before anyone else does.</p>
+<ol aria-label="How to play"><li>Read the question.</li><li>First to shout an answer the judge approves scores the point.</li></ol>
+<button id="play">Play</button><button id="fresh" hidden>New game</button></div>
+</div>
+<div id="game" hidden>
+<div class="row"><div id="lv" role="group" aria-label="Levels"></div><button id="mix" aria-label="Shuffle"></button></div>
+<button id="card"><span id="turn"><span class="face"><span id="front"></span></span><span class="face"><span id="back"></span></span></span></button>
+<div class="row"><button id="hm" class="ctl" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><p id="n">Card 1 of 50</p><button id="bk" class="ctl" aria-label="Previous card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="go" class="ctl">Flip card</button></div>
+</div></div>
+<script>
+{
+// One card per line: category | rule
+const DECK={
+Easy:`Fruit|ends with N
+Insect|has only 3 letters
+Colour|has a double letter
+Kitchen item|ends with K
+Flower|ends with Y
+Clothing item|has only 1 vowel
+Job|ends with T
+Food|ends with I
+Vegetable|has a double letter
+Stationery|starts with a vowel
+Object at home|ends with O
+Planet|has only 2 vowels
+Country|ends with Y
+Animal|has a double letter
+Fruit|has a double letter
+Body part|has a double letter
+Bird|ends with N
+Dessert|ends with E
+City|ends with O
+School subject|ends with Y
+Bedroom item|ends with W
+Something with wheels|ends with E
+Accessory|has a double letter
+Car brand|ends with A
+Fast food chain|has an apostrophe
+Snack brand|ends with S
+Disney character|ends with A
+TV show|has a one-word title
+Board game|has a double letter
+Weather word|ends with Y
+Christmas item|has a double letter
+Boy's name|ends with a vowel
+Unisex name|ends with Y
+Language|ends with H
+Farm animal|has only 3 letters
+Drink|ends with R
+Zoo animal|ends with A
+Country|ends with A
+Body part|starts with E
+Pizza topping|ends with M
+Something in the sky|ends with N
+Room in a house|ends with M
+Footwear|has a double letter
+Breakfast food|starts with a vowel
+Sport|ends with L
+Superhero|ends with N
+Classroom item|ends with R
+Ice cream flavour|ends with A
+Family member|ends with R
+Vehicle|has only 3 letters
+Breakfast food|ends with S
+Thing you can open|ends with R
+Something cold|has only 3 letters
+Something sharp|ends with E
+Something made of paper|ends with K
+Something at a wedding|ends with E
+Something at a birthday party|has a double letter
+Something in a wallet|ends with D
+Something yellow|ends with N
+Something green|has only 4 letters
+Flying thing|ends with E
+Winter clothing|has only 1 vowel
+Something in a park|has only 5 letters
+Something in a supermarket|has 3 or more syllables
+Nut|ends with T
+Ocean animal|has only 4 letters
+Nocturnal animal|has only 3 letters
+Cartoon or anime|has a one-word title
+Hobby|ends with G
+Something at a swimming pool|ends with S
+Something in a car|ends with T
+Something in a garden|ends with E
+Something on a farm|ends with R
+Something in a hotel room|ends with L
+Something in an office|ends with R
+Something on a plane|ends with W
+Something at a campsite|has only 4 letters
+Something in a haunted house|ends with T
+Something in a magic show|ends with T
+Pixar movie|has a one-word title
+K-pop group|has a one-word name
+Song|has a one-word title
+Coffee order|ends with O
+Burger ingredient|ends with N
+Mexican food|ends with O
+Italian food|has a double letter
+Citrus fruit|ends with E
+Type of meat|ends with B
+Pattern|ends with S
+Makeup item|ends with K
+Headwear|has only 3 letters
+Type of bag|ends with K
+Furniture|ends with R
+Household chore|ends with G
+Common fear|ends with S
+Card game|has only 3 letters
+Basketball team|ends with S
+Phone feature|ends with A
+Singlish word|has only 3 letters
+Thing parents always say|has exactly 2 words`,
+Medium:`Animal|ends with X
+Country|has only 4 letters
+Bathroom item|has a double O
+Gemstone|has only 4 letters
+Drink|has no letter E
+Animal|ends with O and has 3 or more syllables
+Sport|has no A or E
+Instrument|ends with a vowel, but not O
+Movie title|has no letter E
+Body part|has only 3 letters. Name 5!
+Vegetable|has only 4 letters
+Living room object|has exactly 2 vowels
+Sea creature|has no letter S
+Month|has exactly 3 syllables
+Beach item|ends with L
+Cartoon character|has a double letter
+Superhero|has no letter A
+Herb or spice|ends with R
+Electronic device|has no letter E
+Girl's name|has no letter A
+Boy's name|starts and ends with the same letter
+Singer|has a double letter in their name
+Athlete|has a surname that ends with O
+Fashion or shoe brand|has only 4 letters
+App|has a double letter
+Movie|has a number in the title
+Villain|starts with a vowel
+MRT station|ends with a vowel
+MRT station|has a double letter
+Singapore attraction|has exactly 2 words
+Island|ends with a vowel
+Holiday packing item|has exactly 3 vowels
+Dog breed|ends with E
+Toy|ends with O
+Emotion|has only 5 letters
+Superpower|ends with Y
+Action|has a double O
+Kitchen appliance|has no letter O
+Capital city|ends with N
+Cheese|ends with A
+Reptile|ends with E
+Dance|ends with O
+Pasta|ends with I
+Shape|has no letter E
+Hawker dish|has exactly 3 words
+Tool|ends with R
+Job|has a double letter
+Item in a handbag|ends with T
+Disney movie|has a one-word title
+Tree|ends with M
+Cleaning item|has a double letter
+Something round|ends with L
+Something sticky|ends with Y
+Something in a hospital|ends with E
+Something in an airport|has a double letter
+Something at the gym|ends with L
+Something red|ends with Y
+Smelly thing|has only 1 vowel
+Thing you plug in|has exactly 2 vowels
+Something soft|ends with W
+Something in a forest|has a double letter
+Something in a bakery|has a double letter
+Sweet or chocolate brand|has a double letter
+Japanese food|has no letter I
+Korean food|starts with B
+Kopitiam drink|has exactly 2 words
+Country in Africa|ends with A
+Pokémon|ends with U
+Excuse for being late|has only 1 word
+Something in a cinema|has a double letter
+Something at a construction site|ends with T
+Something in a toolbox|has a double letter
+Something in a first aid kit|ends with E
+Something in a fish tank|has only 1 vowel
+Something in a library|has only 1 vowel
+Something at a funfair|ends with R
+Something on a pirate ship|has only 1 vowel
+Something in a fairy tale|has only 1 vowel
+Mythical creature|ends with N
+Fairy tale character|has a double letter
+Harry Potter character|has a double letter
+Star Wars character|has only 4 letters
+K-drama|has a title with 2 or more words
+Music genre|has only 4 letters
+Type of tea|has only 1 vowel
+Salad ingredient|has a double letter
+Playground game|ends with G
+Winter sport|ends with G
+Racket sport|ends with S
+Social media platform|ends with K
+Tech company|has a double letter
+Computer part|ends with D
+Airline|ends with S
+Ocean or sea|ends with C
+Natural disaster|ends with E
+Zodiac sign|ends with O
+Chinese zodiac animal|ends with G
+Public holiday|has the letter Y
+Shade of blue|has only 4 letters
+Baby item|ends with R`,
+Hard:`Animal|starts and ends with the same letter
+Country|has only 1 vowel
+Country|has the letter X
+Capital city|starts and ends with the same letter
+MRT station|starts and ends with the same letter
+Hawker dish|has no letter A
+Something in the fridge|has 4 or more vowels
+Vehicle|is spelled the same backwards
+Number|has its letters in alphabetical order
+Any word|has all 5 vowels
+Name|is spelled the same backwards
+Country|starts and ends with the same letter
+Country|has a double letter
+Country|has 5 or more vowels
+Country|ends with L
+Country|has the letter Z
+US state|has only 4 letters
+US state|has a double letter
+Capital city|has only 4 letters
+Animal|has 5 or more letters, but no A or E
+Bird|ends with L
+Fruit|has only 1 vowel
+Fruit|has the letter V
+Vegetable|ends with H
+Chemical element|has only 4 letters
+Gas|ends with N
+Organ|ends with Y
+Body part|has 3 or more syllables
+Any word|has 3 sets of double letters
+Any word|has 5 or more letters, but no vowels
+Any word|starts and ends with O
+Country|has a Q
+Any word|has 5 or more letters and reads the same backwards
+Any word|has 3 vowels in a row
+Instrument|has only 1 vowel
+Dance|ends with a consonant
+Sport without a ball|has a double letter
+Job|has only 4 letters
+Job|has no E or R
+Famous landmark|ends with L
+Movie title|has only 4 letters
+Car brand|has only 4 letters
+Brand|has the letter X
+Singapore mall|has a one-word name
+MRT station|has only 5 letters
+Colour|starts and ends with a vowel
+Emotion|has no A or E
+Language|does not end with H or N
+Food|starts and ends with the same letter
+Something in space|has exactly 2 words
+Something loud|ends with R
+Sauce|ends with O
+Noodle dish|ends with A
+Western food|has exactly 3 vowels
+Animal with stripes or spots|ends with R
+Dinosaur|has the letter X
+Egg-laying animal|ends with K
+Country in Asia|ends with a consonant, but not N
+Country in Europe|has only 2 vowels
+City in Asia|ends with G
+Video game|has no letter A
+Something in a museum|ends with G
+Something at a night market|ends with D
+Something on the moon|ends with R
+Horror movie|has no letter A
+Reality TV show|has the letter V
+Boy band|has the letter B
+Type of bread|ends with E
+Rice dish|ends with I
+Potato dish|has only 1 vowel
+Egg dish|ends with E
+Cake flavour|ends with T
+Curry ingredient|ends with C
+Dim sum dish|has the letter U
+Kueh or local snack|has the letter K
+Indian food|ends with A
+Thai food|has 3 or more words
+Seafood|ends with P
+Fabric|has only 4 letters
+Hairstyle|has no letter A
+Skincare item|has the letter M
+Jewellery|ends with T
+Bad habit|has a double letter
+Olympic sport|ends with O
+Martial art|ends with E
+Football club|ends with L
+Gym exercise|ends with K
+Luxury brand|ends with I
+Shop in Singapore|has the letter F
+Singapore neighbourhood|ends with S
+River|ends with E
+Mountain|ends with I
+Currency|has only 4 letters
+US president|ends with N
+Scientist or inventor|ends with N
+Greek god|ends with S
+Wedding role|ends with M
+Sweet nickname|has a double letter
+Punctuation mark|has only 5 letters
+Unit of measurement|ends with H`};
+const L=Object.keys(DECK),Q=L.map(k=>DECK[k].split('\n').map(s=>s.split('|'))),KEY='spit-3-levels',OLD='last-letter-cards',$=i=>document.getElementById(i);
+const deal=l=>{const a=[...Q[l].keys()];for(let i=a.length-1;i;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={l:0,d:L.map((_,l)=>deal(l)),p:L.map(()=>0)};
+const okDeck=(a,n)=>Array.isArray(a)&&a.length===n&&new Set(a).size===n&&a.every(x=>x>=0&&x<n);
+// Saves from when there were 5 sets: MOVED says which level each New 1 and New 2 card went to.
+// Cards already played stay played, the current card comes next, and the rest are shuffled.
+const MOVED='emeemmeemmeemeeemeehmmmmeemhmhmmhemehehhhhmhehmemeeeeememeemmmhmmhmeehmmmmmehhemhememhhhhhhmehheehheehhehehheeeeheemhmhhemhmemmmhhhehhmmhhhhmmmhhemmhh';
+function convert(o){
+  const at={e:50,m:50,h:50},to=[...MOVED].map(k=>['emh'.indexOf(k),at[k]++]),done=[[],[],[]],now=[];
+  o.d.forEach((a,l)=>{const p=o.p[l];if(!okDeck(a,l===4?100:50)||!(p>=0&&p<=a.length))return;
+    a.slice(0,p).forEach(i=>{const [x,y]=l<3?[l,i]:to[i+(l===4?50:0)];done[x].push(y)});
+    if(l<3&&p<50)now[l]=a[p]});
+  S.d=L.map((_,l)=>{const first=[...done[l],...(now[l]>=0?[now[l]]:[])];return [...first,...deal(l).filter(i=>!first.includes(i))]});
+  S.p=done.map(a=>a.length);S.l=o.l<3?o.l:0;S.up=o.l<3&&o.up===true;
+}
+try{
+  const o=JSON.parse(localStorage.getItem(KEY)),old=JSON.parse(localStorage.getItem(OLD));
+  if(o&&o.d.length===3&&o.d.every((a,l)=>okDeck(a,Q[l].length))&&o.p.every((p,l)=>p>=0&&p<=Q[l].length)&&L[o.l])S=o;
+  else if(old)convert(old);
+}catch(e){}
+const size=()=>Q[S.l].length;
+const cardAt=i=>Q[S.l][S.d[S.l][i]];
+$('lv').innerHTML=L.map((k,i)=>`<button data-l="${i}">${k}</button>`).join('');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,up}))}catch(e){}};
+let up=false; // true when the full question is showing
+const label=()=>{const end=S.p[S.l]>=size();$('go').textContent=end?(S.l<L.length-1?'Start '+L[S.l+1]:'Play again'):up?'Next card':'Flip card';$('card').setAttribute('aria-label',(up?$('back'):$('front')).textContent)};
+function show(anim,full=false){
+  const p=S.p[S.l],end=p>=size();up=full&&!end;
+  if(end)$('front').textContent=S.l<L.length-1?`${L[S.l]} complete. On to ${L[S.l+1]}!`:'All 3 levels complete!';
+  else{
+    // First line is the same on both sides; the bold line only shows on the back
+    const [c,r]=cardAt(p),v=r.match(/^(does not|\S+)/)[0],line=`${c} that ${v}`,b=document.createElement('b');
+    b.textContent=r.slice(v.length+1).replace(/with ([A-Z])\b/g,(_,x)=>`with ${'AEFHILMNORSX'.includes(x)?'an':'a'} ${x}`);
+    $('front').textContent=line+'…';$('back').replaceChildren(line+' ',b)}
+  const t=$('turn');t.className=up?'cut on':'cut';void t.offsetWidth;t.className=up?'on':'';
+  $('n').textContent=end?`${size()} / ${size()}`:`${p+1} / ${size()}`;$('bk').disabled=!p;
+  document.querySelectorAll('#lv button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.l));
+  const k=$('card');k.className='';if(anim){void k.offsetWidth;k.className=anim}
+  save();label();
+}
+const reset=()=>{S.d[S.l]=deal(S.l);S.p[S.l]=0};
+function next(){if(S.p[S.l]<size())S.p[S.l]++;else if(S.l<L.length-1)S.l++;else reset();show('in')}
+function back(){if(S.p[S.l]){S.p[S.l]--;show('bk',true)}}
+function tap(){if(up||S.p[S.l]>=size())next();else{up=true;$('turn').className='on';save();label()}}
+$('go').onclick=tap;$('bk').onclick=back;
+// Swipe: the card follows the finger; left = next, right = back
+const K=$('card');let from=null,dx=0,swiped=false,busy=false;
+const move=(d,ms)=>{K.style.transition=ms?`transform ${ms}ms ease-out`:'none';K.style.transform=d?`translateX(${d}px) rotate(${d*.025}deg)`:''};
+const grab=px=>{if(busy)return;from=px;dx=0;swiped=false;K.className=''};
+const drag=px=>{if(from===null)return;dx=px-from;if(Math.abs(dx)>8)swiped=true;if(swiped)move(dx,0)};
+const drop=()=>{if(from===null)return;from=null;
+  if(Math.abs(dx)<40||(dx>0&&!S.p[S.l]))return move(0,200);
+  const fwd=dx<0;busy=true;move((fwd?-1:1)*innerWidth*1.1,180);
+  setTimeout(()=>{busy=false;move(0,0);fwd?next():back()},180)};
+K.addEventListener('touchstart',e=>{if(e.touches.length===1)grab(e.touches[0].clientX)},{passive:true});
+K.addEventListener('touchmove',e=>{e.preventDefault();drag(e.touches[0].clientX)},{passive:false});
+K.addEventListener('touchend',drop);K.addEventListener('touchcancel',drop);
+K.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button)grab(e.clientX)});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')drag(e.clientX)});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse')drop()});
+K.onclick=()=>{if(!swiped&&!busy)tap();swiped=false};
+addEventListener('keydown',e=>{if($('game').hidden)return;if(e.key==='ArrowRight')tap();if(e.key==='ArrowLeft')back()});
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){S.l=+b.dataset.l;show('in')}};
+const ICON='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.500-1.700 5-4M14 9c1.200-1.300 2.400-2 4-2h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
+let ask;const M=$('mix'),calm=()=>{clearTimeout(ask);ask=0;M.className='';M.innerHTML=ICON;M.setAttribute('aria-label','Shuffle')};calm();
+M.onclick=()=>{if(ask){calm();reset();show('in')}else{M.className='ask';M.textContent='Restart?';M.setAttribute('aria-label','Restart level?');ask=setTimeout(calm,3000)}};
+// Start screen: offers Continue when this device has a saved game
+let sure;const F=$('fresh'),rest=()=>{clearTimeout(sure);sure=0;F.className='';F.textContent='New game'};
+function home(){
+  const on=up||S.p.some(x=>x>0),P=$('play'),m=document.createElement('small');rest();F.hidden=!on;P.textContent=on?'Continue':'Play';
+  if(on){m.textContent=S.p[S.l]>=size()?`${L[S.l]}, all cards played`:`${L[S.l]}, card ${S.p[S.l]+1} of ${size()}`;P.append(m)}
+  $('game').hidden=true;$('home').hidden=false;
+}
+const enter=()=>{$('home').hidden=true;$('game').hidden=false};
+$('play').onclick=enter;$('hm').onclick=home;
+F.onclick=()=>{if(sure){rest();S.d=L.map((_,l)=>deal(l));S.p=L.map(()=>0);S.l=0;show();enter()}else{F.className='ask';F.textContent='Tap again to clear progress and reshuffle';sure=setTimeout(rest,3500)}};
+show('',S.up);home();
+}
+</script></body></html>
